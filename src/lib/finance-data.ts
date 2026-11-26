@@ -39,6 +39,8 @@ export type FinanceTransaction = {
   installment_count: number;
   recurrence: string;
   recurrence_months: number | null;
+  /** Para quem foi o pagamento (ou de quem veio a receita). Opcional. */
+  recipient: string | null;
 };
 
 export type CategoryKind = "expense" | "income" | "both";
@@ -86,7 +88,9 @@ export const demoIncomes: FinanceIncome[] = [
   { id: "investimento", description: "Investimento mensal", amount: 500, reference_month: `${currentMonthKey()}-01`, received_date: `${currentMonthKey()}-05`, status: "received", is_reserve: true },
 ];
 
-const baseDemoTransactions: FinanceTransaction[] = [
+const demoRecipients: Record<string, string> = { faculdade: "Universidade La Salle", internet: "Vivo", restaurante: "Restaurante Gaúcho", mercado: "Zaffari" };
+
+const baseDemoTransactions: Omit<FinanceTransaction, "recipient">[] = [
   { id: "faculdade", parent_id: "faculdade", card_id: "inter", description: "Faculdade", amount: 199, transaction_type: "expense", issue_date: `${currentMonthKey()}-01`, due_date: `${currentMonthKey()}-10`, payment_method: "credit", payment_source: "Inter", category: "Educação", status: "pending", installment_number: 1, installment_count: 3, recurrence: "none", recurrence_months: null },
   { id: "internet", parent_id: "internet", card_id: null, description: "Internet", amount: 99.9, transaction_type: "expense", issue_date: `${currentMonthKey()}-01`, due_date: `${currentMonthKey()}-05`, payment_method: "pix", payment_source: "Conta Inter", category: "Moradia", status: "paid", installment_number: 1, installment_count: 1, recurrence: "monthly", recurrence_months: null },
   { id: "restaurante", parent_id: null, card_id: null, description: "Restaurante", amount: 86, transaction_type: "expense", issue_date: `${currentMonthKey()}-08`, due_date: `${currentMonthKey()}-08`, payment_method: "debit", payment_source: "Conta Inter", category: "Alimentação", status: "paid", installment_number: 1, installment_count: 1, recurrence: "none", recurrence_months: null },
@@ -101,4 +105,4 @@ export const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency:
 export const shortBrl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 
 
-export const demoTransactions: FinanceTransaction[] = baseDemoTransactions.map(t => { const card=demoCards.find(c=>c.id===t.card_id); return card?{...t,due_date:invoiceDueDate(t.issue_date,card.closing_day,card.due_day)}:t; });
+export const demoTransactions: FinanceTransaction[] = baseDemoTransactions.map(base => { const t: FinanceTransaction = { ...base, recipient: demoRecipients[base.id] ?? null }; const card=demoCards.find(c=>c.id===t.card_id); return card?{...t,due_date:invoiceDueDate(t.issue_date,card.closing_day,card.due_day)}:t; });

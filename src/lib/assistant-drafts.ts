@@ -1,8 +1,9 @@
 import {foldName} from './categories';
+import {normalizeRecipient} from './recipients';
 
-export type AssistantDraft={description:string;amount:number;payment_method:'credit'|'debit'|'pix'|'cash';card_id:string|null;category:string;issue_date:string;installment_count:number;recurrence:'none'|'monthly';recurrence_months:number|null};
+export type AssistantDraft={description:string;amount:number;payment_method:'credit'|'debit'|'pix'|'cash';card_id:string|null;category:string;issue_date:string;installment_count:number;recurrence:'none'|'monthly';recurrence_months:number|null;recipient:string|null};
 export type AssistantResult={kind:'drafts';drafts:AssistantDraft[]}|{kind:'question';question:string};
-type RawDraft={description?:unknown;amount?:unknown;payment_method?:unknown;card_id?:unknown;card_name?:unknown;category?:unknown;issue_date?:unknown;installment_count?:unknown;recurrence?:unknown;recurrence_months?:unknown};
+type RawDraft={description?:unknown;amount?:unknown;payment_method?:unknown;card_id?:unknown;card_name?:unknown;category?:unknown;issue_date?:unknown;installment_count?:unknown;recurrence?:unknown;recurrence_months?:unknown;recipient?:unknown};
 export type RawAssistant={type?:unknown;drafts?:unknown;question?:unknown};
 
 export const INCOME_REFUSAL='Por enquanto o assistente aceita apenas despesas. Lance receitas pela tela normal.';
@@ -38,7 +39,7 @@ export function validateAssistant(raw:RawAssistant,cards:{id:string;name:string}
   const recurrence_months=recurrence==='monthly'?Number(d.recurrence_months??12):null;
   if(!Number.isInteger(installment_count)||installment_count<1||installment_count>120)return {kind:'question',question:'Informe de 1 a 120 parcelas.'};
   if(recurrence_months!==null&&(!Number.isInteger(recurrence_months)||recurrence_months<1||recurrence_months>120))return {kind:'question',question:'Informe de 1 a 120 meses.'};
-  drafts.push({description,amount,payment_method:method,card_id,category:cat.name,issue_date,installment_count,recurrence,recurrence_months});
+  drafts.push({description,amount,payment_method:method,card_id,category:cat.name,issue_date,installment_count,recurrence,recurrence_months,recipient:normalizeRecipient(d.recipient)});
  }
  return {kind:'drafts',drafts};
 }

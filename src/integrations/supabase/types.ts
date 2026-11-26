@@ -160,6 +160,7 @@ export type Database = {
           payment_source: string
           recurrence: string
           recurrence_months: number | null
+          recipient: string | null
           status: string
           transaction_type: string
           updated_at: string
@@ -181,6 +182,7 @@ export type Database = {
           payment_source: string
           recurrence?: string
           recurrence_months?: number | null
+          recipient?: string | null
           status?: string
           transaction_type?: string
           updated_at?: string
@@ -202,6 +204,7 @@ export type Database = {
           payment_source?: string
           recurrence?: string
           recurrence_months?: number | null
+          recipient?: string | null
           status?: string
           transaction_type?: string
           updated_at?: string
