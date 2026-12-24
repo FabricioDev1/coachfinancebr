@@ -22,3 +22,4 @@
 - Seed default categories only when the user has no category set; later loads preserve intentional deletions and backfill missing legacy names.
 - Assistant AI parsing runs only in an authenticated server fn that validates drafts via src/lib/assistant-drafts.ts and never writes; saving goes through FinanceProvider.addTransaction so finance rules stay single-sourced.
 - New accounts start pending in public.user_access (trigger on auth.users); finance RLS and the assistant quota require public.is_approved(), the admin (public.app_admins) approves at /acessos via set_user_access, and AccessGate shows the waiting screen and the one-time 'acesso liberado' notice.
+- OFX statements are parsed and reconciled only in the browser (src/lib/ofx.ts, src/lib/reconcile.ts); files are never uploaded or stored. Results are recomputed from current rows, so re-importing a file cannot duplicate entries, and card invoice payments are never offered as expenses.

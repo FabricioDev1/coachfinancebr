@@ -29,3 +29,4 @@
 - [x] Categorias: tela e integração com lançamentos e gráficos
 - [x] Categorias: testes autenticados, demo, segurança e relatório
 - [x] Assistente de lançamentos (texto/voz, apenas despesas, 30/dia)
+- [x] Conferir lançamentos com o extrato do banco (importação de OFX, conta e cartão)
