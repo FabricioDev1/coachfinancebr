@@ -30,5 +30,6 @@
 - [x] Categorias: testes autenticados, demo, segurança e relatório
 - [x] Assistente de lançamentos (texto/voz, apenas despesas, 30/dia)
 - [x] Conferir lançamentos com o extrato do banco (importação de OFX, conta e cartão)
+- [x] Importar planilha CSV para alterar lançamentos em massa pelo código único
 - [x] Relatórios prontos: dia a dia, mês, contas a pagar e evolução
 - [x] Ajustar saldo: saldo informado, data real de pagamento, histórico e desfazer

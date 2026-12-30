@@ -59,7 +59,7 @@ O projeto também é um laboratório prático do meu **MBA em Inteligência Arti
 
 ### Conta e privacidade
 - Cadastro, login e recuperação de senha
-- **Exportação** dos dados em CSV
+- **Exportação** dos dados em CSV e **importação** da planilha para alterar lançamentos em massa, pelo código único de cada um
 - **Exclusão da conta** com remoção de todos os dados financeiros
 - Cada usuário só enxerga os próprios dados (Row Level Security no banco)
 
