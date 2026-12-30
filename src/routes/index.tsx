@@ -1,11 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { AlertTriangle, ArrowDownRight, ArrowUpRight, CalendarClock, ChevronRight, Eye, EyeOff } from "lucide-react";
+import { AlertTriangle, ArrowDownRight, ArrowUpRight, CalendarClock, ChevronRight, Scale } from "lucide-react";
 import { useState } from "react";
 import { AppShell } from "@/components/finance/app-shell";
 import { TransactionDialog } from "@/components/finance/transaction-dialog";
 import { useFinance } from "@/components/finance/finance-provider";
+import { BalanceDialog } from "@/components/finance/balance-dialog";
+import {latestSnapshot,spendable} from "@/lib/balance";
 import {monthSummary,cardSummary,sumMoney} from "@/lib/finance-calc";
-import {todayISO,monthLabel,addDaysISO} from "@/lib/dates";
+import {todayISO,monthLabel,addDaysISO,currentMonthKey,formatDateBR} from "@/lib/dates";
 import {categoryColor} from "@/lib/categories";
 import {colorOf} from "@/lib/card-colors";
 import { Button } from "@/components/ui/button";
@@ -18,23 +20,26 @@ export const Route = createFileRoute("/")({
 });
 
 function Dashboard() {
-  const {categories:categoryList,cards,incomes,transactions,signedIn,selectedMonth,money} = useFinance();
-  const [dialog,setDialog]=useState(false);
+  const {categories:categoryList,cards,incomes,transactions,signedIn,selectedMonth,money,balance,balanceReady,snapshots} = useFinance();
+  const [dialog,setDialog]=useState(false);const [adjusting,setAdjusting]=useState(false);
   const today=todayISO(); const summary=monthSummary(incomes,transactions,selectedMonth,today);
   const stats={income:summary.receivedIncome,expected:summary.expectedIncome,reserve:summary.reserveTotal,paid:summary.paidExpenses,credit:summary.creditExpenses,instant:summary.instantExpenses,total:summary.expenses,available:summary.availableNow,canSpend:summary.canSpend,future:summary.futureCommitted};
   const show=money;
+  // o saldo real é o de hoje; nos outros meses o quadro mostra só o resultado daquele mês
+  const isCurrent=selectedMonth===currentMonthKey(),real=isCurrent?balance:null,snapshot=latestSnapshot(snapshots);
+  const canSpend=real===null?stats.canSpend:spendable(real,transactions,incomes,selectedMonth);
   const cardUsage=cards.map(card=>({...card,...cardSummary(card,transactions,selectedMonth)}));
   const categories=summary.byCategory;
   const pending=transactions.filter(t=>t.transaction_type==="expense"&&t.status==="pending");
   const upcoming=[...pending].sort((a,b)=>a.due_date.localeCompare(b.due_date)).slice(0,5);
   const dueSoon=pending.filter(t=>t.due_date>=today&&t.due_date<=addDaysISO(today,7)).length;
   const recent=[...transactions].sort((a,b)=>b.issue_date.localeCompare(a.issue_date)).slice(0,4);
-  return <AppShell onNew={() => setDialog(true)}><TransactionDialog open={dialog} onOpenChange={setDialog} />
+  return <AppShell onNew={() => setDialog(true)}><TransactionDialog open={dialog} onOpenChange={setDialog} /><BalanceDialog open={adjusting} onOpenChange={setAdjusting} />
     <InstallHint />
     {!signedIn && <DemoIntro />}
     <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
-      <section className="glass-panel rounded-[24px] p-4 sm:rounded-[28px] sm:p-7"><div className="grid gap-4 sm:flex sm:flex-wrap sm:items-end sm:justify-between"><div className="min-w-0"><div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">Saldo disponível agora{!signedIn&&<DemoBadge/>}</div><h1 className="mt-2 break-words font-display text-3xl font-bold leading-none sm:text-5xl">{show(stats.available)}</h1><p className="mt-2 text-sm text-muted-foreground">de {show(stats.income)} recebidos · {monthLabel(selectedMonth)}</p></div><div className="flex flex-wrap gap-2"><Pill tone="success"><ArrowUpRight/> + {money(stats.expected)} previstas</Pill><Pill tone="danger"><ArrowDownRight/> {money(stats.future)} futuros</Pill></div></div>
-        <div className="mt-6 grid grid-cols-2 gap-2.5 sm:mt-7 sm:gap-3 md:grid-cols-3"><Metric label="Receitas do mês" value={show(stats.income)} note="Recebidas no mês" tone="success"/><Metric label="Reserva de emergência" value={show(stats.reserve)} note="Separada do saldo" tone="success"/><Metric label="Total de gastos" value={show(stats.total)} note="Todos os meios"/><Metric label="Em cartões" value={show(stats.credit)} note={`${cards.length} cartões abertos`}/><Metric label="Débito · Pix · Dinheiro" value={show(stats.instant)} note="Pagos à vista"/><Metric label="Próx. meses" value={show(stats.future)} note="Comprometido" tone="warning"/><Metric label="Quanto posso gastar" value={show(stats.canSpend)} note="Receitas − gastos do mês" featured/></div>
+      <section className="glass-panel rounded-[24px] p-4 sm:rounded-[28px] sm:p-7"><div className="grid gap-4 sm:flex sm:flex-wrap sm:items-end sm:justify-between"><div className="min-w-0"><div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground">{isCurrent?"Saldo disponível agora":"Resultado do mês"}{!signedIn&&<DemoBadge/>}</div><h1 className="mt-2 break-words font-display text-3xl font-bold leading-none sm:text-5xl">{show(real??stats.available)}</h1><p className="mt-2 text-sm text-muted-foreground">{real!==null&&snapshot?<>Desde o ajuste de {formatDateBR(snapshot.balance_date)}, quando você tinha {show(snapshot.amount)}</>:<>de {show(stats.income)} recebidos · {monthLabel(selectedMonth)}</>}</p>{balanceReady&&isCurrent&&<Button className="mt-3 min-h-10" variant="glass" size="sm" onClick={()=>setAdjusting(true)}><Scale/>Ajustar saldo</Button>}</div><div className="flex flex-wrap gap-2"><Pill tone="success"><ArrowUpRight/> + {money(stats.expected)} previstas</Pill><Pill tone="danger"><ArrowDownRight/> {money(stats.future)} futuros</Pill></div></div>
+        <div className="mt-6 grid grid-cols-2 gap-2.5 sm:mt-7 sm:gap-3 md:grid-cols-3"><Metric label="Receitas do mês" value={show(stats.income)} note="Recebidas no mês" tone="success"/><Metric label="Reserva de emergência" value={show(stats.reserve)} note="Separada do saldo" tone="success"/><Metric label="Total de gastos" value={show(stats.total)} note="Todos os meios"/><Metric label="Em cartões" value={show(stats.credit)} note={`${cards.length} cartões abertos`}/><Metric label="Débito · Pix · Dinheiro" value={show(stats.instant)} note="Pagos à vista"/><Metric label="Próx. meses" value={show(stats.future)} note="Comprometido" tone="warning"/><Metric label="Quanto posso gastar" value={show(canSpend)} note={real===null?"Receitas − gastos do mês":"Saldo + previstas − a pagar até o fim do mês"} featured/></div>
         <div className="mt-6 flex flex-wrap gap-2">{categories.map((item) => <span key={item.category} className={`rounded-full border border-glass-border px-3 py-1.5 text-xs ${categoryColor(item.category,categoryList).soft} ${categoryColor(item.category,categoryList).text}`}>{item.category} <strong className="text-foreground">{money(item.value)}</strong></span>)}</div>
       </section>
       <section className="glass-panel rounded-[28px] p-5"><div className="flex items-center justify-between"><h2 className="flex items-center gap-2 font-display text-sm font-semibold">Cartões de crédito{!signedIn&&<DemoBadge/>}</h2><span className="rounded-full bg-glass px-2.5 py-1 text-xs text-muted-foreground">{cards.length}</span></div><div className="mt-5 space-y-5">{cards.length===0&&<Button asChild variant="glass"><Link to="/cartoes">Cadastre seu primeiro cartão</Link></Button>}{cardUsage.map((card) => <div key={card.id}><div className="flex items-center justify-between gap-3 text-sm"><span className="flex items-center gap-2 font-medium"><span className={`size-2.5 rounded-full ${colorOf(card.color).bar}`}/>{card.name}</span><span className="text-xs text-muted-foreground">{show(card.invoiceTotal)} / {money(card.credit_limit)}</span></div><div className="mt-2 h-2 overflow-hidden rounded-full bg-glass"><div className={`h-full rounded-full ${colorOf(card.color).bar}`} style={{ width: `${card.usagePercent}%` }}/></div></div>)}</div><div className="mt-6 flex items-center justify-between rounded-2xl border border-glass-border bg-glass px-4 py-3"><span className="text-sm text-muted-foreground">Total comprometido</span><strong className="font-display">{show(sumMoney(cardUsage.map(c=>({amount:c.usedLimit}))))}</strong></div></section>

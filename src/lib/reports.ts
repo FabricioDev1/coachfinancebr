@@ -1,6 +1,7 @@
 /** Relatórios prontos do dia a dia. Funções puras; os totais do mês usam as mesmas regras da Visão geral. */
 import { foldName } from "./categories";
 import { addDaysISO, addMonthsISO, daysInMonth, monthRange, shiftMonthKey } from "./dates";
+import { spendable } from "./balance";
 import { monthSummary, sumMoney } from "./finance-calc";
 import type { FinanceCard, FinanceIncome, FinanceTransaction } from "./finance-data";
 
@@ -16,7 +17,12 @@ export function boughtBetween(transactions: Tx[], from: string, to: string) {
     .sort(newestFirst);
 }
 
-export function dailyReport(transactions: Tx[], incomes: FinanceIncome[], today: string) {
+export function dailyReport(
+  transactions: Tx[],
+  incomes: FinanceIncome[],
+  today: string,
+  balance: number | null = null,
+) {
   const month = today.slice(0, 7);
   const [year = 0, monthNumber = 1] = month.split("-").map(Number);
   const day = Number(today.slice(8, 10));
@@ -26,7 +32,10 @@ export function dailyReport(transactions: Tx[], incomes: FinanceIncome[], today:
   const samePoint = addMonthsISO(today, -1);
   const lastMonth = boughtBetween(transactions, `${samePoint.slice(0, 7)}-01`, samePoint);
   const daysLeft = daysInMonth(year, monthNumber) - day + 1;
-  const canSpend = monthSummary(incomes, transactions, month, today).canSpend;
+  const canSpend =
+    balance === null
+      ? monthSummary(incomes, transactions, month, today).canSpend
+      : spendable(balance, transactions, incomes, month);
   return {
     today: week.filter((t) => t.issue_date === today),
     week,

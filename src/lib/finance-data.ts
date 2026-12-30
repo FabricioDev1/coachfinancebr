@@ -20,6 +20,8 @@ export type FinanceIncome = {
   received_date: string | null;
   status: string;
   is_reserve: boolean;
+  /** Quando foi marcada como recebida; preenchido pelo banco. */
+  settled_at?: string | null;
 };
 
 export type FinanceTransaction = {
@@ -41,6 +43,10 @@ export type FinanceTransaction = {
   recurrence_months: number | null;
   /** Para quem foi o pagamento (ou de quem veio a receita). Opcional. */
   recipient: string | null;
+  /** Dia em que foi pago de fato; vazio enquanto pendente. */
+  paid_on?: string | null;
+  /** Quando foi marcado como pago; preenchido pelo banco. */
+  settled_at?: string | null;
 };
 
 export type CategoryKind = "expense" | "income" | "both";

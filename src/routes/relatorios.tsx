@@ -81,11 +81,11 @@ function ReportsPage() {
 }
 
 function DayReport() {
-  const { transactions, incomes, money } = useFinance();
+  const { transactions, incomes, balance, money } = useFinance();
   const today = todayISO();
   const r = useMemo(
-    () => dailyReport(transactions, incomes, today),
-    [transactions, incomes, today],
+    () => dailyReport(transactions, incomes, today, balance),
+    [transactions, incomes, today, balance],
   );
   const highest = Math.max(...r.days.map((d) => d.total), 0.01);
   return (
@@ -97,8 +97,8 @@ function DayReport() {
         <Big>{money(r.perDay)}</Big>
         <p className="mt-2 text-sm text-muted-foreground">
           {r.canSpend > 0
-            ? `Restam ${money(r.canSpend)} para ${r.daysLeft} ${r.daysLeft === 1 ? "dia" : "dias"}, já descontados todos os gastos do mês.`
-            : `Os gastos do mês passam das receitas em ${money(Math.abs(r.canSpend))}.`}
+            ? `Restam ${money(r.canSpend)} para ${r.daysLeft} ${r.daysLeft === 1 ? "dia" : "dias"}, já descontado tudo que falta pagar até lá.`
+            : `Faltam ${money(Math.abs(r.canSpend))} para cobrir as contas até o fim do mês.`}
         </p>
       </Panel>
       <Panel title="Gastei hoje" note={formatDateBR(today)}>

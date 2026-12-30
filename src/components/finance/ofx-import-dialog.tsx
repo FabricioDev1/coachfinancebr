@@ -305,9 +305,13 @@ function StatementReview({ statement }: { statement: OfxStatement }) {
   const settle = () =>
     run(async () => {
       const count = pendingPairs.length;
-      await finance.markManyPaid(
-        pendingPairs.filter((p) => p.row.kind === "transaction").map((p) => p.row.id),
-      );
+      // cada item leva a data em que passou no banco
+      const byDate = new Map<string, string[]>();
+      for (const { row, entry } of pendingPairs) {
+        if (row.kind === "transaction")
+          byDate.set(entry.date, [...(byDate.get(entry.date) ?? []), row.id]);
+      }
+      for (const [date, ids] of byDate) await finance.markManyPaid(ids, date);
       for (const { row, entry } of pendingPairs) {
         const income = row.kind === "income" && incomes.find((i) => i.id === row.id);
         if (!income) continue;
@@ -563,7 +567,7 @@ function StatementReview({ statement }: { statement: OfxStatement }) {
                       disabled={busy}
                       onClick={() =>
                         void run(async () => {
-                          await finance.markManyPaid(item.pendingIds);
+                          await finance.markManyPaid(item.pendingIds, item.entry.date);
                           return "Fatura marcada como paga.";
                         })
                       }
