@@ -17,6 +17,7 @@ import { Route as CategoriasRouteImport } from './routes/categorias'
 import { Route as LancamentosRouteImport } from './routes/lancamentos'
 import { Route as PlanejamentoRouteImport } from './routes/planejamento'
 import { Route as RedefinirSenhaRouteImport } from './routes/redefinir-senha'
+import { Route as RelatoriosRouteImport } from './routes/relatorios'
 import { Route as AuthenticatedAcessosRouteImport } from './routes/_authenticated/acessos'
 import { Route as AuthenticatedContaRouteImport } from './routes/_authenticated/conta'
 
@@ -59,6 +60,11 @@ const RedefinirSenhaRoute = RedefinirSenhaRouteImport.update({
   path: '/redefinir-senha',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RelatoriosRoute = RelatoriosRouteImport.update({
+  id: '/relatorios',
+  path: '/relatorios',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAcessosRoute = AuthenticatedAcessosRouteImport.update({
   id: '/acessos',
   path: '/acessos',
@@ -78,6 +84,7 @@ export interface FileRoutesByFullPath {
   '/lancamentos': typeof LancamentosRoute
   '/planejamento': typeof PlanejamentoRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
+  '/relatorios': typeof RelatoriosRoute
   '/acessos': typeof AuthenticatedAcessosRoute
   '/conta': typeof AuthenticatedContaRoute
 }
@@ -89,6 +96,7 @@ export interface FileRoutesByTo {
   '/lancamentos': typeof LancamentosRoute
   '/planejamento': typeof PlanejamentoRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
+  '/relatorios': typeof RelatoriosRoute
   '/acessos': typeof AuthenticatedAcessosRoute
   '/conta': typeof AuthenticatedContaRoute
 }
@@ -102,6 +110,7 @@ export interface FileRoutesById {
   '/lancamentos': typeof LancamentosRoute
   '/planejamento': typeof PlanejamentoRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
+  '/relatorios': typeof RelatoriosRoute
   '/_authenticated/acessos': typeof AuthenticatedAcessosRoute
   '/_authenticated/conta': typeof AuthenticatedContaRoute
 }
@@ -115,6 +124,7 @@ export interface FileRouteTypes {
     | '/lancamentos'
     | '/planejamento'
     | '/redefinir-senha'
+    | '/relatorios'
     | '/acessos'
     | '/conta'
   fileRoutesByTo: FileRoutesByTo
@@ -126,6 +136,7 @@ export interface FileRouteTypes {
     | '/lancamentos'
     | '/planejamento'
     | '/redefinir-senha'
+    | '/relatorios'
     | '/acessos'
     | '/conta'
   id:
@@ -138,6 +149,7 @@ export interface FileRouteTypes {
     | '/lancamentos'
     | '/planejamento'
     | '/redefinir-senha'
+    | '/relatorios'
     | '/_authenticated/acessos'
     | '/_authenticated/conta'
   fileRoutesById: FileRoutesById
@@ -151,6 +163,7 @@ export interface RootRouteChildren {
   LancamentosRoute: typeof LancamentosRoute
   PlanejamentoRoute: typeof PlanejamentoRoute
   RedefinirSenhaRoute: typeof RedefinirSenhaRoute
+  RelatoriosRoute: typeof RelatoriosRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -211,6 +224,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RedefinirSenhaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/relatorios': {
+      id: '/relatorios'
+      path: '/relatorios'
+      fullPath: '/relatorios'
+      preLoaderRoute: typeof RelatoriosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/acessos': {
       id: '/_authenticated/acessos'
       path: '/acessos'
@@ -250,6 +270,7 @@ const rootRouteChildren: RootRouteChildren = {
   LancamentosRoute: LancamentosRoute,
   PlanejamentoRoute: PlanejamentoRoute,
   RedefinirSenhaRoute: RedefinirSenhaRoute,
+  RelatoriosRoute: RelatoriosRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

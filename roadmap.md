@@ -30,3 +30,4 @@
 - [x] Categorias: testes autenticados, demo, segurança e relatório
 - [x] Assistente de lançamentos (texto/voz, apenas despesas, 30/dia)
 - [x] Conferir lançamentos com o extrato do banco (importação de OFX, conta e cartão)
+- [x] Relatórios prontos: dia a dia, mês, contas a pagar e evolução
