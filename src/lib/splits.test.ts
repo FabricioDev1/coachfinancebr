@@ -205,7 +205,10 @@ test("receivables: groups by person and by due date; undo returns it", () => {
   );
   assert.equal(r.received.length, 1);
   const text = chargeMessage(r.people[0]!, (v) => `R$ ${v}`);
-  assert.ok(text.includes("• Mercado (10/12/2026): R$ 100") && text.endsWith("Total: R$ 130"));
+  assert.ok(text.includes("• Mercado: R$ 100 (venceu em 10/12/2026)"));
+  assert.ok(text.includes("• Mercado: R$ 30 (vence em 31/12/2026)"));
+  assert.ok(text.includes("• Mercado: parcela 2/3 de R$ 50 (vence em 17/01/2027)"));
+  assert.ok(text.endsWith("*Total: R$ 180*"));
   const paid = markReceived(rows[0]!.splits, "joão", "2026-12-31", "2026-12-31T12:00:00Z");
   assert.deepEqual(
     paid.map((s) => s.received_on),
@@ -214,5 +217,48 @@ test("receivables: groups by person and by due date; undo returns it", () => {
   assert.deepEqual(
     markReceived(paid, "João", null, "").map((s) => s.received_at),
     [null, null],
+  );
+});
+
+test("charge message: one line per purchase, with future installments and the next monthly bill", () => {
+  const row = (series: string, n: number, due_date: string, extra: Partial<FinanceTransaction>) =>
+    tx({ id: `${series}${n}`, parent_id: `${series}1`, description: series, due_date, ...extra });
+  const installment = (series: string, n: number, due: string, amount: number, paid?: string) =>
+    row(series, n, due, {
+      installment_number: n,
+      installment_count: 3,
+      splits: [part("João", amount, paid ?? null)],
+    });
+  const monthly = (series: string, n: number, due: string) =>
+    row(series, n, due, { recurrence: "indefinite", splits: [part("João", 20)] });
+  const rows = [
+    installment("TV", 1, "2026-11-17", 10),
+    installment("TV", 2, "2026-12-17", 10),
+    installment("TV", 3, "2027-01-17", 10.01),
+    monthly("Luz", 1, "2026-12-20"),
+    monthly("Luz", 2, "2027-01-20"),
+    monthly("Luz", 3, "2027-02-20"),
+    monthly("Gás", 1, "2026-12-31"),
+    monthly("Gás", 2, "2027-01-31"),
+    installment("Geladeira", 1, "2026-12-18", 50, "2026-12-18"),
+    installment("Geladeira", 2, "2027-01-18", 50),
+    installment("Geladeira", 3, "2027-02-18", 50),
+    monthly("Netflix", 1, "2027-01-21"),
+    monthly("Netflix", 2, "2027-02-21"),
+  ];
+  const [joao] = receivablesReport(rows, "2026-12-31").people;
+  assert.equal(
+    chargeMessage(joao!, (v) => `R$ ${v}`),
+    [
+      "Oi, João! Segue a sua parte das despesas que dividimos:",
+      "",
+      "• TV: faltam 3 de 3 parcelas = R$ 30.01 (atraso desde 17/11/2026, próxima em 17/01/2027)",
+      "• Luz: 2 meses de R$ 20 = R$ 40 (atraso desde 20/12/2026, próxima em 20/01/2027)",
+      "• Gás: R$ 20 por mês (próxima em 31/12/2026)",
+      "• Geladeira: faltam 2 de 3 parcelas de R$ 50 = R$ 100 (próxima em 18/01/2027)",
+      "• Netflix: R$ 20 por mês (próxima em 21/01/2027)",
+      "",
+      "*Total: R$ 210.01*",
+    ].join("\n"),
   );
 });

@@ -215,13 +215,52 @@ export function receivablesReport(transactions: Tx[], today: string) {
 export const installmentLabel = (t: Tx) =>
   t.installment_count > 1 ? ` ${t.installment_number}/${t.installment_count}` : "";
 
-/** Texto pronto para enviar. Cobra o atrasado e o do mês; se não houver, o que ainda vai vencer. */
+const seriesId = (t: Tx) => t.parent_id ?? t.id;
+
+/** Atrasado, mês e futuro. Do que se repete todo mês entra só a próxima cobrança, não o ano inteiro. */
+function chargeable(debtor: Debtor) {
+  const next = new Set(debtor.month.map((i) => seriesId(i.transaction)));
+  const future = debtor.future.filter(({ transaction: t }) => {
+    if (t.recurrence === "none") return true;
+    if (next.has(seriesId(t))) return false;
+    next.add(seriesId(t));
+    return true;
+  });
+  return [...debtor.overdue, ...debtor.month, ...future];
+}
+
+/** Texto pronto para enviar: uma linha por compra, com valor, parcelas e vencimento, e o total. */
 export function chargeMessage(debtor: Debtor, format: (value: number) => string) {
-  const due = [...debtor.overdue, ...debtor.month];
-  const items = due.length ? due : debtor.future;
-  const lines = items.map(
-    (i) =>
-      `• ${i.transaction.description}${installmentLabel(i.transaction)} (${formatDateBR(i.dueDate)}): ${format(i.amount)}`,
-  );
-  return `Oi, ${debtor.name}! Segue a sua parte das despesas que dividimos:\n\n${lines.join("\n")}\n\nTotal: ${format(total(items))}`;
+  const items = chargeable(debtor);
+  const overdue = new Set(debtor.overdue);
+  const purchases = new Map<string, Receivable[]>();
+  for (const item of items) {
+    const key = seriesId(item.transaction);
+    purchases.set(key, [...(purchases.get(key) ?? []), item]);
+  }
+  const lines = [...purchases.values()].map((list) => {
+    const first = list[0]!;
+    const t = first.transaction;
+    const late = overdue.has(first);
+    const repeats = t.recurrence !== "none";
+    const date = formatDateBR(first.dueDate);
+    if (list.length === 1) {
+      const label = t.installment_count > 1 ? `parcela${installmentLabel(t)} de ` : "";
+      const when = late ? "venceu" : repeats ? "próxima" : "vence";
+      return `• ${t.description}: ${label}${format(first.amount)}${repeats && !late ? " por mês" : ""} (${when} em ${date})`;
+    }
+    const next = list.find((i) => !overdue.has(i));
+    const when = [
+      late && `atraso desde ${date}`,
+      next && `próxima em ${formatDateBR(next.dueDate)}`,
+    ].filter(Boolean);
+    const count = repeats
+      ? `${list.length} meses`
+      : `faltam ${list.length} de ${t.installment_count} parcelas`;
+    const each = list.every((i) => cents(i.amount) === cents(first.amount))
+      ? ` de ${format(first.amount)}`
+      : "";
+    return `• ${t.description}: ${count}${each} = ${format(total(list))} (${when.join(", ")})`;
+  });
+  return `Oi, ${debtor.name}! Segue a sua parte das despesas que dividimos:\n\n${lines.join("\n")}\n\n*Total: ${format(total(items))}*`;
 }
