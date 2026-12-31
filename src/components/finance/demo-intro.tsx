@@ -30,7 +30,7 @@ export function DemoIntro() {
           <Button asChild size="lg" variant="glass"><Link to="/auth">Já tenho conta</Link></Button>
         </div>
         <ol className="mt-6 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
-          {steps.map((step, index) => <li key={step} className="flex items-center gap-2 rounded-xl border border-glass-border bg-glass p-2.5"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary/20 font-semibold text-primary">{index + 1}</span><span className="min-w-0 leading-snug">{step}</span></li>)}
+          {steps.map((step, index) => <li key={step} className="flex items-center gap-2 rounded-xl border border-glass-border bg-glass p-2.5"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary/20 font-semibold text-foreground">{index + 1}</span><span className="min-w-0 leading-snug">{step}</span></li>)}
         </ol>
       </div>
       <ul className="grid gap-2.5 sm:grid-cols-2">

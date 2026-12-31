@@ -97,7 +97,7 @@ function Calendar({
           defaultClassNames.today,
         ),
         outside: cn(
-          "[&_button]:text-muted-foreground/60 aria-selected:[&_button]:text-accent-foreground",
+          "[&_button]:text-muted-foreground/80 aria-selected:[&_button]:text-accent-foreground",
           defaultClassNames.outside,
         ),
         disabled: cn("text-muted-foreground opacity-50", defaultClassNames.disabled),

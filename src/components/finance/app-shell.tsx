@@ -1,6 +1,7 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { BarChart3, CalendarRange, CreditCard, ListFilter, LogIn, LogOut, Menu, Plus, WalletCards, ChevronLeft, ChevronRight, Eye, EyeOff, UserRound, Tags, ChartPie } from "lucide-react";
+import { BrandMark } from "@/components/brand-mark";
+import { BarChart3, CalendarRange, CreditCard, ListFilter, LogIn, LogOut, Menu, Plus, ChevronLeft, ChevronRight, Eye, EyeOff, UserRound, Tags, ChartPie } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -47,7 +48,7 @@ export function AppShell({ children, onNew }: { children: ReactNode; onNew?: () 
     <div className="mx-auto max-w-[1400px] px-3 py-4 sm:px-7 sm:py-5">
       <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:flex sm:flex-wrap sm:justify-between sm:gap-3">
         <Link to="/" className="flex min-w-0 items-center gap-2.5 sm:gap-3">
-          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-primary to-accent font-display text-sm font-bold text-primary-foreground shadow-glass sm:size-10"><WalletCards className="size-5" /></span>
+          <BrandMark className="size-9 sm:size-10" />
           <span className="min-w-0 leading-tight"><span className="block whitespace-normal font-display text-xs font-semibold sm:text-base">Coach Finance BR</span><span className="hidden text-[11px] text-muted-foreground sm:block">Controle financeiro</span></span>
         </Link>
         <NavLinks />

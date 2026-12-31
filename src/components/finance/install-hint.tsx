@@ -42,7 +42,7 @@ export function InstallHint() {
 
   if (!mode) return null;
   return <div role="note" className="mb-4 flex items-start gap-3 rounded-2xl border border-primary/30 bg-primary/10 px-4 py-3 text-sm md:hidden">
-    <img src="/apple-touch-icon.png" alt="" className="size-10 shrink-0 rounded-xl" />
+    <img src="/apple-touch-icon.png?v=2" alt="" className="size-10 shrink-0 rounded-xl" />
     <div className="min-w-0 flex-1">
       <p className="font-semibold">Instale o Coach Finance no celular</p>
       {mode === "ios"
