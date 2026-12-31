@@ -33,3 +33,4 @@
 - [x] Importar planilha CSV para alterar lançamentos em massa pelo código único
 - [x] Relatórios prontos: dia a dia, mês, contas a pagar e evolução
 - [x] Ajustar saldo: saldo informado, data real de pagamento, histórico e desfazer
+- [x] Lançamentos divididos: parte de cada pessoa, relatório A receber e cobrança pronta para copiar

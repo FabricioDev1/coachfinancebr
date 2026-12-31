@@ -48,9 +48,15 @@ export function currentBalance(
       i.status === "received" &&
       isAfter(snapshot, (i.received_date ?? i.reference_month).slice(0, 10), i.settled_at),
   );
+  // o que outras pessoas devolveram de lançamentos divididos volta ao saldo, sem virar receita
+  const returned = transactions
+    .filter((t) => t.transaction_type === "expense")
+    .flatMap((t) => t.splits ?? [])
+    .filter((s) => s.received_on && isAfter(snapshot, s.received_on, s.received_at));
   const cents =
     Math.round(snapshot.amount * 100) +
     Math.round(sumMoney(received) * 100) +
+    Math.round(sumMoney(returned) * 100) +
     Math.round(sumMoney(settled.filter((t) => t.transaction_type === "income")) * 100) -
     Math.round(sumMoney(settled.filter((t) => t.transaction_type === "expense")) * 100);
   return cents / 100;

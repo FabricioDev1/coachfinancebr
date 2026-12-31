@@ -24,6 +24,16 @@ export type FinanceIncome = {
   settled_at?: string | null;
 };
 
+/** Parte de outra pessoa num lançamento pago pelo usuário. */
+export type Split = {
+  person: string;
+  amount: number;
+  /** Dia em que a pessoa devolveu; null enquanto não pagou. */
+  received_on: string | null;
+  /** Momento em que foi marcado como recebido (decide se entra no saldo após um ajuste). */
+  received_at: string | null;
+};
+
 export type FinanceTransaction = {
   id: string;
   parent_id: string | null;
@@ -47,6 +57,8 @@ export type FinanceTransaction = {
   paid_on?: string | null;
   /** Quando foi marcado como pago; preenchido pelo banco. */
   settled_at?: string | null;
+  /** Divisão com outras pessoas; vazio quando o gasto é todo do usuário. */
+  splits?: Split[] | null;
 };
 
 export type CategoryKind = "expense" | "income" | "both";

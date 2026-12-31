@@ -1,8 +1,12 @@
-/** Relatórios prontos do dia a dia. Funções puras; os totais do mês usam as mesmas regras da Visão geral. */
+/**
+ * Relatórios prontos do dia a dia. Funções puras; os totais do mês usam as mesmas regras da Visão geral.
+ * Gastos somam só a parte do usuário nos lançamentos divididos; contas a pagar usam o valor cheio.
+ */
 import { foldName } from "./categories";
 import { addDaysISO, addMonthsISO, daysInMonth, monthRange, shiftMonthKey } from "./dates";
 import { spendable } from "./balance";
 import { monthSummary, sumMoney } from "./finance-calc";
+import { sumOwnShare } from "./splits";
 import type { FinanceCard, FinanceIncome, FinanceTransaction } from "./finance-data";
 
 type Tx = FinanceTransaction;
@@ -39,19 +43,19 @@ export function dailyReport(
   return {
     today: week.filter((t) => t.issue_date === today),
     week,
-    weekTotal: sumMoney(week),
-    previousWeekTotal: sumMoney(
+    weekTotal: sumOwnShare(week),
+    previousWeekTotal: sumOwnShare(
       boughtBetween(transactions, addDaysISO(today, -13), addDaysISO(today, -7)),
     ),
     days: Array.from({ length: 7 }, (_, i) => {
       const date = addDaysISO(today, i - 6);
-      return { date, total: sumMoney(week.filter((t) => t.issue_date === date)) };
+      return { date, total: sumOwnShare(week.filter((t) => t.issue_date === date)) };
     }),
     monthItems,
-    monthTotal: sumMoney(monthItems),
-    lastMonthTotal: sumMoney(lastMonth),
+    monthTotal: sumOwnShare(monthItems),
+    lastMonthTotal: sumOwnShare(lastMonth),
     lastMonthDate: samePoint,
-    averagePerDay: round(sumMoney(monthItems) / day),
+    averagePerDay: round(sumOwnShare(monthItems) / day),
     canSpend,
     daysLeft,
     // arredonda para baixo: seguir a sugestão nunca estoura o saldo
@@ -71,7 +75,8 @@ function groupBy(items: Tx[], nameOf: (t: Tx) => string): Group[] {
     groups.set(key, group);
   }
   return [...groups.values()]
-    .map((g) => ({ ...g, items: g.items.sort(newestFirst), total: sumMoney(g.items) }))
+    .map((g) => ({ ...g, items: g.items.sort(newestFirst), total: sumOwnShare(g.items) }))
+    .filter((g) => g.total > 0)
     .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, "pt-BR"));
 }
 
@@ -94,8 +99,8 @@ export function monthReport(transactions: Tx[], cards: FinanceCard[], month: str
     .map((c) => ({ name: c.name, value: round(c.total - c.previous) }))
     .sort((a, b) => b.value - a.value)[0];
   return {
-    total: sumMoney(items),
-    previousTotal: sumMoney(previous),
+    total: sumOwnShare(items),
+    previousTotal: sumOwnShare(previous),
     categories,
     /** Categoria que mais aumentou; só existe quando há mês anterior para comparar. */
     biggestRise: previous.length > 0 && rise && rise.value > 0 ? rise : null,

@@ -11,6 +11,7 @@ import { daysInMonth, formatDateBR } from "./dates";
 import type { FinanceCard, FinanceCategory, FinanceTransaction } from "./finance-data";
 import { decodeOfx } from "./ofx";
 import { normalizeRecipient } from "./recipients";
+import { splitProblem } from "./splits";
 import type { NewTransaction } from "./transaction-series";
 
 export const CSV_MAX_BYTES = 5 * 1024 * 1024;
@@ -373,6 +374,8 @@ export function planImport(rows: SheetRow[], context: ImportContext): ImportPlan
           `O código ${code} não foi encontrado. O lançamento pode ter sido excluído.`,
         );
       const after = applyCells(cells, before, false, context);
+      const problem = splitProblem(after);
+      if (problem) throw new Error(problem);
       const changes = describeChanges(before, after, context.cards);
       if (!changes.length) {
         plan.unchanged++;

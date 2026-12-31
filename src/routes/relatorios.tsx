@@ -2,11 +2,13 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 import { AppShell } from "@/components/finance/app-shell";
+import { ReceivablesReport } from "@/components/finance/receivables-report";
 import { useFinance } from "@/components/finance/finance-provider";
 import { TransactionDialog } from "@/components/finance/transaction-dialog";
 import { categoryColor } from "@/lib/categories";
 import { currentMonthKey, formatDateBR, monthLabel, monthShortLabel, todayISO } from "@/lib/dates";
 import { sumMoney } from "@/lib/finance-calc";
+import { ownShare, sumOwnShare } from "@/lib/splits";
 import type { FinanceTransaction } from "@/lib/finance-data";
 import {
   billsReport,
@@ -41,6 +43,7 @@ const tabs = [
   { key: "day", label: "Dia a dia" },
   { key: "month", label: "Mês" },
   { key: "bills", label: "A pagar" },
+  { key: "receive", label: "A receber" },
   { key: "history", label: "Evolução" },
 ] as const;
 type Tab = (typeof tabs)[number]["key"];
@@ -56,7 +59,7 @@ function ReportsPage() {
       <div
         role="group"
         aria-label="Escolher relatório"
-        className="mt-5 grid grid-cols-4 gap-1 rounded-2xl border border-glass-border bg-glass p-1 sm:max-w-lg"
+        className="mt-5 grid grid-cols-5 gap-1 rounded-2xl border border-glass-border bg-glass p-1 sm:max-w-xl"
       >
         {tabs.map((t) => (
           <button
@@ -64,7 +67,7 @@ function ReportsPage() {
             type="button"
             aria-pressed={tab === t.key}
             onClick={() => setTab(t.key)}
-            className={`min-h-11 rounded-xl px-1 text-sm transition-colors ${tab === t.key ? "bg-glass-strong font-medium text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+            className={`min-h-11 rounded-xl px-0.5 text-xs transition-colors sm:text-sm ${tab === t.key ? "bg-glass-strong font-medium text-foreground" : "text-muted-foreground hover:text-foreground"}`}
           >
             {t.label}
           </button>
@@ -74,6 +77,7 @@ function ReportsPage() {
         {tab === "day" && <DayReport />}
         {tab === "month" && <MonthReport />}
         {tab === "bills" && <BillsReport />}
+        {tab === "receive" && <ReceivablesReport />}
         {tab === "history" && <HistoryReport />}
       </div>
     </AppShell>
@@ -102,7 +106,7 @@ function DayReport() {
         </p>
       </Panel>
       <Panel title="Gastei hoje" note={formatDateBR(today)}>
-        <Big>{money(sumMoney(r.today))}</Big>
+        <Big>{money(sumOwnShare(r.today))}</Big>
         <Items items={r.today} empty="Nenhum gasto lançado hoje." />
       </Panel>
       <Panel title="Últimos 7 dias" note="Pela data da compra">
@@ -154,7 +158,7 @@ function DayReport() {
         {r.monthItems.length > 0 && (
           <Details label="Ver os maiores gastos" show>
             <Items
-              items={[...r.monthItems].sort((a, b) => b.amount - a.amount).slice(0, 10)}
+              items={[...r.monthItems].sort((a, b) => ownShare(b) - ownShare(a)).slice(0, 10)}
               empty=""
             />
           </Details>
@@ -495,8 +499,8 @@ function Items({
         <Line
           key={t.id}
           name={`${t.description}${t.installment_count > 1 ? ` ${t.installment_number}/${t.installment_count}` : ""}`}
-          detail={`${by === "due" ? `Vence ${formatDateBR(t.due_date)}` : formatDateBR(t.issue_date)} · ${t.category} · ${t.payment_source}`}
-          value={money(t.amount)}
+          detail={`${by === "due" ? `Vence ${formatDateBR(t.due_date)}` : formatDateBR(t.issue_date)} · ${t.category} · ${t.payment_source}${by === "issue" && t.splits?.length ? ` · sua parte de ${money(t.amount)}` : ""}`}
+          value={money(by === "issue" ? ownShare(t) : t.amount)}
         />
       ))}
     </ul>
