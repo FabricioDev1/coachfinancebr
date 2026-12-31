@@ -211,6 +211,7 @@ export type Database = {
           recurrence: string
           recurrence_months: number | null
           settled_at: string | null
+          splits: Json | null
           status: string
           transaction_type: string
           updated_at: string
@@ -236,6 +237,7 @@ export type Database = {
           recurrence?: string
           recurrence_months?: number | null
           settled_at?: string | null
+          splits?: Json | null
           status?: string
           transaction_type?: string
           updated_at?: string
@@ -260,6 +262,7 @@ export type Database = {
           recurrence?: string
           recurrence_months?: number | null
           settled_at?: string | null
+          splits?: Json | null
           status?: string
           transaction_type?: string
           updated_at?: string
@@ -376,6 +379,10 @@ export type Database = {
       transfer_category: {
         Args: { p_delete_source?: boolean; p_from: string; p_to: string }
         Returns: number
+      }
+      valid_transaction_splits: {
+        Args: { p_amount: number; p_splits: Json; p_type: string }
+        Returns: boolean
       }
     }
     Enums: {
