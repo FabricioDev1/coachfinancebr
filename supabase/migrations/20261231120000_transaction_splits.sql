@@ -1,7 +1,6 @@
 -- Lançamentos divididos: parte de cada pessoa que o usuário pagou e precisa cobrar.
 -- Idempotente: pode ser executado mais de uma vez sem efeitos colaterais.
 -- Só acrescenta uma coluna opcional; nenhum lançamento existente é alterado.
-BEGIN;
 
 -- [{"person":"João","amount":50.00,"received_on":null,"received_at":null}, ...]
 CREATE OR REPLACE FUNCTION public.valid_transaction_splits(p_splits jsonb, p_amount numeric, p_type text)
@@ -38,4 +37,3 @@ BEGIN
 END $$;
 
 NOTIFY pgrst, 'reload schema';
-COMMIT;
