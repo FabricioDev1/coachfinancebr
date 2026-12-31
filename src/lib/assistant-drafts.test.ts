@@ -1,4 +1,5 @@
-import { describe, expect, it } from "bun:test";
+import { describe, it } from "node:test";
+import { strict as assert } from "node:assert";
 import { validateAssistant, INCOME_REFUSAL } from "./assistant-drafts";
 const cards = [{ id: "c1", name: "Nubank" }];
 const cats = [
@@ -17,24 +18,24 @@ const run = (d: object) =>
   validateAssistant({ type: "drafts", drafts: [{ ...base, ...d }] }, cards, cats, "2026-11-05");
 describe("assistente", () => {
   it("recusa cartão de outro usuário", () => {
-    expect(run({ payment_method: "credit", card_id: "outro" }).kind).toBe("question");
+    assert.equal(run({ payment_method: "credit", card_id: "outro" }).kind, "question");
   });
   it("categoria inexistente vira Outros", () => {
     const r = run({ category: "Inexistente" });
-    expect(r.kind === "drafts" && r.drafts[0]!.category).toBe("Outros");
+    assert.equal(r.kind === "drafts" && r.drafts[0]!.category, "Outros");
   });
   it("recusa valor zero", () => {
-    expect(run({ amount: 0 }).kind).toBe("question");
+    assert.equal(run({ amount: 0 }).kind, "question");
   });
   it("recusa mais de 120 parcelas", () => {
-    expect(run({ installment_count: 121 }).kind).toBe("question");
+    assert.equal(run({ installment_count: 121 }).kind, "question");
   });
   it("recusa receita", () => {
     const r = validateAssistant({ type: "income" }, cards, cats, "2026-11-05");
-    expect(r.kind === "question" && r.question).toBe(INCOME_REFUSAL);
+    assert.equal(r.kind === "question" && r.question, INCOME_REFUSAL);
   });
   it("aceita cartão pelo nome sem acento/caixa", () => {
     const r = run({ payment_method: "credit", card_name: "NUBANK" });
-    expect(r.kind === "drafts" && r.drafts[0]!.card_id).toBe("c1");
+    assert.equal(r.kind === "drafts" && r.drafts[0]!.card_id, "c1");
   });
 });
