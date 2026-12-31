@@ -14,12 +14,26 @@ export type Database = {
   }
   public: {
     Tables: {
+      app_admins: {
+        Row: {
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          user_id: string
+        }
+        Update: {
+          user_id?: string
+        }
+        Relationships: []
+      }
       assistant_usage: {
         Row: {
           day: string
           user_id: string
           uses: number
         }
+        ComputedFields: never
         Insert: {
           day: string
           user_id?: string
@@ -29,6 +43,34 @@ export type Database = {
           day?: string
           user_id?: string
           uses?: number
+        }
+        Relationships: []
+      }
+      balance_snapshots: {
+        Row: {
+          amount: number
+          balance_date: string
+          calculated: number | null
+          created_at: string
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          balance_date: string
+          calculated?: number | null
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Update: {
+          amount?: number
+          balance_date?: string
+          calculated?: number | null
+          created_at?: string
+          id?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -44,6 +86,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           closing_day: number
           color?: string
@@ -80,6 +123,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           color?: string
           created_at?: string
@@ -113,10 +157,12 @@ export type Database = {
           is_reserve: boolean
           received_date: string | null
           reference_month: string
+          settled_at: string | null
           status: string
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -125,6 +171,7 @@ export type Database = {
           is_reserve?: boolean
           received_date?: string | null
           reference_month: string
+          settled_at?: string | null
           status?: string
           updated_at?: string
           user_id?: string
@@ -137,6 +184,7 @@ export type Database = {
           is_reserve?: boolean
           received_date?: string | null
           reference_month?: string
+          settled_at?: string | null
           status?: string
           updated_at?: string
           user_id?: string
@@ -155,17 +203,20 @@ export type Database = {
           installment_count: number
           installment_number: number
           issue_date: string
+          paid_on: string | null
           parent_id: string | null
           payment_method: string
           payment_source: string
+          recipient: string | null
           recurrence: string
           recurrence_months: number | null
-          recipient: string | null
+          settled_at: string | null
           status: string
           transaction_type: string
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           card_id?: string | null
@@ -177,12 +228,14 @@ export type Database = {
           installment_count?: number
           installment_number?: number
           issue_date: string
+          paid_on?: string | null
           parent_id?: string | null
           payment_method: string
           payment_source: string
+          recipient?: string | null
           recurrence?: string
           recurrence_months?: number | null
-          recipient?: string | null
+          settled_at?: string | null
           status?: string
           transaction_type?: string
           updated_at?: string
@@ -199,12 +252,14 @@ export type Database = {
           installment_count?: number
           installment_number?: number
           issue_date?: string
+          paid_on?: string | null
           parent_id?: string | null
           payment_method?: string
           payment_source?: string
+          recipient?: string | null
           recurrence?: string
           recurrence_months?: number | null
-          recipient?: string | null
+          settled_at?: string | null
           status?: string
           transaction_type?: string
           updated_at?: string
@@ -227,6 +282,43 @@ export type Database = {
           },
         ]
       }
+      user_access: {
+        Row: {
+          admin_notified_at: string | null
+          approval_seen_at: string | null
+          decided_at: string | null
+          email: string | null
+          name: string | null
+          requested_at: string
+          status: string
+          user_id: string
+          user_notified_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          admin_notified_at?: string | null
+          approval_seen_at?: string | null
+          decided_at?: string | null
+          email?: string | null
+          name?: string | null
+          requested_at?: string
+          status?: string
+          user_id: string
+          user_notified_at?: string | null
+        }
+        Update: {
+          admin_notified_at?: string | null
+          approval_seen_at?: string | null
+          decided_at?: string | null
+          email?: string | null
+          name?: string | null
+          requested_at?: string
+          status?: string
+          user_id?: string
+          user_notified_at?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -235,7 +327,7 @@ export type Database = {
       category_name_key: { Args: { value: string }; Returns: string }
       consume_assistant_quota: { Args: { p_limit?: number }; Returns: boolean }
       ensure_default_categories: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           color: string
           created_at: string
@@ -254,7 +346,33 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_approved: { Args: Record<PropertyKey, never>; Returns: boolean }
+      mark_access_approval_seen: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       seed_categories_for: { Args: { p_uid: string }; Returns: undefined }
+      set_user_access: {
+        Args: { p_status: string; p_user: string }
+        Returns: {
+          admin_notified_at: string | null
+          approval_seen_at: string | null
+          decided_at: string | null
+          email: string | null
+          name: string | null
+          requested_at: string
+          status: string
+          user_id: string
+          user_notified_at: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "user_access"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       transfer_category: {
         Args: { p_delete_source?: boolean; p_from: string; p_to: string }
         Returns: number
